@@ -3,18 +3,18 @@
  * externo, como en el wireframe): un lienzo con "calles" y un marcador.
  */
 export function MapaUbicacion({
-  lugar,
   latitud,
   longitud,
   color = "red",
 }: {
-  lugar: string;
   latitud: number | null;
   longitud: number | null;
   color?: "red" | "blue";
 }) {
   // Rojo de alerta crítica o azul de incidente atendido (tokens del sistema).
   const marcador = color === "red" ? "var(--status-critical-bg)" : "var(--primary-border)";
+  // El backend no da el nombre del lugar, solo las coordenadas.
+  const hayUbicacion = latitud != null && longitud != null;
   return (
     <div>
       <div className="relative h-64 overflow-hidden rounded-control bg-[#16213a]">
@@ -38,15 +38,11 @@ export function MapaUbicacion({
           </svg>
         </div>
         <span className="absolute bottom-3 left-3 rounded-lg bg-[rgba(15,23,41,0.85)] px-2.5 py-1.5 text-[13px] text-fg">
-          {lugar}
+          {hayUbicacion
+            ? `${latitud.toFixed(4)}, ${longitud.toFixed(4)}`
+            : "Ubicación no disponible"}
         </span>
       </div>
-      <p className="mt-2 text-sm text-fg-muted">
-        Coordenadas:{" "}
-        {latitud != null && longitud != null
-          ? `${latitud.toFixed(4)}, ${longitud.toFixed(4)}`
-          : "No disponible"}
-      </p>
     </div>
   );
 }

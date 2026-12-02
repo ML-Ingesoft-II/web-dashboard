@@ -144,7 +144,6 @@ export default function DetalleAlertaPage({
             Ubicación del evento
           </h2>
           <MapaUbicacion
-            lugar="Cerca de Chocontá, Cundinamarca"
             latitud={a.latitud}
             longitud={a.longitud}
             color={atendida ? "blue" : "red"}

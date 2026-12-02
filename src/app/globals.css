@@ -91,3 +91,32 @@ body {
     @apply text-primary-text hover:underline;
   }
 }
+
+/* Tablas como tarjetas en el celular: cada fila es una tarjeta y cada dato
+   muestra su etiqueta (atributo data-etiqueta de la celda). */
+@media (max-width: 767px) {
+  .tabla-tarjetas thead {
+    display: none;
+  }
+  .tabla-tarjetas tr {
+    @apply block border-b border-border py-3;
+  }
+  .tabla-tarjetas td {
+    @apply flex items-center justify-between gap-4 px-1 py-1;
+  }
+  .tabla-tarjetas td[data-etiqueta]::before {
+    content: attr(data-etiqueta);
+    @apply shrink-0 text-fg-muted;
+  }
+  /* La primera celda es el título de la tarjeta */
+  .tabla-tarjetas td:first-child {
+    @apply text-base font-medium text-fg;
+  }
+  /* Celdas sin etiqueta (acciones, estados de carga) ocupan todo el ancho */
+  .tabla-tarjetas td:not([data-etiqueta]):not(:first-child) {
+    @apply justify-end;
+  }
+  .tabla-tarjetas td:not([data-etiqueta]) > div {
+    @apply w-full justify-end;
+  }
+}

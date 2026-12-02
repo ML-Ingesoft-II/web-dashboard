@@ -347,7 +347,7 @@ export default function FlotaPage() {
       <section className="card">
         <h2 className="mb-4 text-lg font-semibold text-fg">Sin viaje</h2>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="tabla-tarjetas w-full">
             <thead>
               <tr className="border-b border-border">
                 <th className="th">Conductor</th>
@@ -366,11 +366,11 @@ export default function FlotaPage() {
               {pagSinViajeItems.map((c) => (
                 <tr key={c.conductor.id} className="border-b border-border">
                   <td className="td">{c.conductor.nombreCompleto}</td>
-                  <td className="td">{c.conductor.placaVehiculo ?? "—"}</td>
-                  <td className="td">
+                  <td data-etiqueta="Placa" className="td">{c.conductor.placaVehiculo ?? "—"}</td>
+                  <td data-etiqueta="Estado" className="td">
                     <EstadoBadge estado="SIN_VIAJE" />
                   </td>
-                  <td className="td text-fg-muted">
+                  <td data-etiqueta="Último viaje" className="td text-fg-muted">
                     {fechaRelativa(c.fechaUltimoViaje)}
                   </td>
                 </tr>
@@ -420,7 +420,7 @@ function TablaEnViaje({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full">
+      <table className="tabla-tarjetas w-full">
         <thead>
           <tr className="border-b border-border">
             <th className="th">Conductor</th>
@@ -452,13 +452,13 @@ function TablaEnViaje({
                   {c.conductor.nombreCompleto}
                 </Link>
               </td>
-              <td className="td">{c.conductor.placaVehiculo ?? "—"}</td>
-              <td className="td">
+              <td data-etiqueta="Placa" className="td">{c.conductor.placaVehiculo ?? "—"}</td>
+              <td data-etiqueta="Estado" className="td">
                 <EstadoBadge estado={c.estado} />
               </td>
-              <td className="td text-fg-muted">{haceCuanto(c.ultimaSenalEn)}</td>
-              <td className="td text-fg-muted">{tiempoEnViaje(c.fechaInicio)}</td>
-              <td className="td text-fg-muted">
+              <td data-etiqueta="Última señal" className="td text-fg-muted">{haceCuanto(c.ultimaSenalEn)}</td>
+              <td data-etiqueta="Tiempo en viaje" className="td text-fg-muted">{tiempoEnViaje(c.fechaInicio)}</td>
+              <td data-etiqueta="Última ubicación" className="td text-fg-muted">
                 {c.ultimaLatitud != null && c.ultimaLongitud != null
                   ? `${c.ultimaLatitud.toFixed(4)}, ${c.ultimaLongitud.toFixed(4)}`
                   : "—"}

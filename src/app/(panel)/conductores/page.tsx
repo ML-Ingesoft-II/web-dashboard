@@ -130,7 +130,7 @@ export default function ConductoresPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="tabla-tarjetas w-full">
             <thead>
               <tr className="border-b border-border">
                 <th className="th">Nombre</th>
@@ -159,12 +159,12 @@ export default function ConductoresPage() {
                   <td className="td font-medium text-fg">
                     {c.nombreCompleto}
                   </td>
-                  <td className="td">
+                  <td data-etiqueta="Documento" className="td">
                     {formatearDocumento(c.tipoDocumento, c.numeroDocumento)}
                   </td>
-                  <td className="td">{c.correo}</td>
-                  <td className="td">{c.telefono ?? "—"}</td>
-                  <td className="td">{c.placaVehiculo ?? "—"}</td>
+                  <td data-etiqueta="Correo" className="td">{c.correo}</td>
+                  <td data-etiqueta="Teléfono" className="td">{c.telefono ?? "—"}</td>
+                  <td data-etiqueta="Placa" className="td">{c.placaVehiculo ?? "—"}</td>
                   <td className="td">
                     <div className="flex justify-end gap-2">
                       <Link

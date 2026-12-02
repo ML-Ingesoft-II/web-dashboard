@@ -150,7 +150,7 @@ export default function HistorialPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="tabla-tarjetas w-full">
             <thead>
               <tr className="border-b border-border">
                 <th className="th">Fecha y hora</th>
@@ -178,13 +178,13 @@ export default function HistorialPage() {
               {datos?.contenido.map((e) => (
                 <tr key={e.id} className="border-b border-border">
                   <td className="td text-fg">{fechaHoraLarga(e.fechaHora)}</td>
-                  <td className="td font-medium text-fg">
+                  <td data-etiqueta="Conductor" className="td font-medium text-fg">
                     {e.conductor.nombreCompleto}
                   </td>
-                  <td className="td">{e.conductor.placaVehiculo ?? "—"}</td>
-                  <td className="td">{ETIQUETA_TIPO_EVENTO[e.tipoEvento]}</td>
-                  <td className="td">{textoRespuesta(e)}</td>
-                  <td className="td">
+                  <td data-etiqueta="Placa" className="td">{e.conductor.placaVehiculo ?? "—"}</td>
+                  <td data-etiqueta="Evento" className="td">{ETIQUETA_TIPO_EVENTO[e.tipoEvento]}</td>
+                  <td data-etiqueta="Respuesta" className="td">{textoRespuesta(e)}</td>
+                  <td data-etiqueta="Atención" className="td">
                     <BadgeAtencion atencion={e.atencion} />
                   </td>
                   <td className="td text-right">

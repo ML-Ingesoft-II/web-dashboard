@@ -12,15 +12,65 @@ const NAV: { href: string; etiqueta: string; icono: NombreIcono }[] = [
   { href: "/historial", etiqueta: "Historial de incidentes", icono: "historial" },
 ];
 
-export function Sidebar({ sesion }: { sesion: Sesion | null }) {
-  const pathname = usePathname();
-  const router = useRouter();
+// Pestañas cortas para la barra del celular
+const NAV_CORTO: Record<string, string> = {
+  "/flota": "Flota",
+  "/conductores": "Conductores",
+  "/historial": "Historial",
+};
 
-  async function cerrarSesion() {
+function useCerrarSesion() {
+  const router = useRouter();
+  return async () => {
     await api("/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
-  }
+  };
+}
+
+/** Barra superior con pestañas, solo en pantallas pequeñas (celular). */
+export function BarraMovil() {
+  const pathname = usePathname();
+  const cerrarSesion = useCerrarSesion();
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-background md:hidden">
+      <div className="flex h-14 items-center justify-between px-4">
+        <span className="text-xl font-bold text-fg">Tire</span>
+        <button
+          onClick={cerrarSesion}
+          className="flex h-10 items-center gap-2 text-sm text-primary-text"
+        >
+          <Icono nombre="salir" />
+          Salir
+        </button>
+      </div>
+      <nav aria-label="Menú principal" className="flex">
+        {NAV.map((item) => {
+          const activo = pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={activo ? "page" : undefined}
+              className={`flex h-11 flex-1 items-center justify-center border-b-2 text-sm ${
+                activo
+                  ? "border-primary font-medium text-fg"
+                  : "border-transparent text-fg-muted"
+              }`}
+            >
+              {NAV_CORTO[item.href]}
+            </Link>
+          );
+        })}
+      </nav>
+    </header>
+  );
+}
+
+export function Sidebar({ sesion }: { sesion: Sesion | null }) {
+  const pathname = usePathname();
+  const cerrarSesion = useCerrarSesion();
 
   const iniciales = (sesion?.nombre ?? "")
     .split(" ")
@@ -30,7 +80,7 @@ export function Sidebar({ sesion }: { sesion: Sesion | null }) {
     .toUpperCase();
 
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col gap-7 overflow-y-auto border-r border-border px-4 py-6">
+    <aside className="sticky top-0 hidden h-screen w-64 md:flex shrink-0 flex-col gap-7 overflow-y-auto border-r border-border px-4 py-6">
       <div className="flex flex-col gap-0.5 px-3">
         <span className="text-[28px] font-bold leading-8 text-fg">Tire</span>
         <span className="text-sm text-fg-muted">Panel del despachador</span>

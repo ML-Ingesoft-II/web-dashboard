@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Sidebar } from "@/components/Sidebar";
+import { BarraMovil, Sidebar } from "@/components/Sidebar";
 import { leerSesion } from "@/lib/server/session";
 
 export default function PanelLayout({
@@ -13,9 +13,10 @@ export default function PanelLayout({
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <BarraMovil />
       <Sidebar sesion={sesion} />
-      <div className="flex-1 overflow-x-hidden px-8 py-8">{children}</div>
+      <div className="flex-1 overflow-x-hidden px-4 py-6 md:px-8 md:py-8">{children}</div>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import type {
 import { api } from "@/lib/client";
 import { estadoDeConsulta, mensajeDeError } from "@/lib/estados";
 import { Aviso } from "@/components/Aviso";
+import { Dialogo } from "@/components/Dialogo";
 import { EstadoBadge, Etiqueta } from "@/components/EstadoBadge";
 import { EstadoVista, FilaEstado } from "@/components/EstadoVista";
 import { Icono, type NombreIcono } from "@/components/Icono";
@@ -50,15 +51,26 @@ export default function FlotaPage() {
     refetchInterval: 5000,
   });
 
+  // Alerta que se va a atender (abre el diálogo) y la nota opcional
+  const [porAtender, setPorAtender] = useState<AlertaResponse | null>(null);
+  const [nota, setNota] = useState("");
+  const [atendida, setAtendida] = useState("");
+
   const atender = useMutation({
-    mutationFn: (id: string) =>
-      api(`/alertas/${id}/atender`, {
+    mutationFn: (alerta: AlertaResponse) =>
+      api(`/alertas/${alerta.id}/atender`, {
         method: "PATCH",
-        body: JSON.stringify({}),
+        body: JSON.stringify({ notas: nota.trim() || null }),
       }),
-    onSuccess: () => {
+    onSuccess: (_, alerta) => {
+      setAtendida(alerta.conductor.nombreCompleto);
       qc.invalidateQueries({ queryKey: ["alertas"] });
       qc.invalidateQueries({ queryKey: ["flota-estado"] });
+    },
+    // Se cierra el diálogo en ambos casos; el error se muestra en la pantalla
+    onSettled: () => {
+      setPorAtender(null);
+      setNota("");
     },
   });
 
@@ -167,6 +179,40 @@ export default function FlotaPage() {
               {mensajeDeError(atender.error, "Intenta de nuevo.")}
             </Aviso>
           )}
+          {atender.isSuccess && atendida && (
+            <Aviso icono="normal">
+              Alerta de {atendida} marcada como atendida. Queda en el historial.
+            </Aviso>
+          )}
+          {porAtender && (
+            <Dialogo
+              titulo="¿Marcar la alerta como atendida?"
+              textoConfirmar="Confirmar"
+              ocupado={atender.isPending}
+              onConfirmar={() => atender.mutate(porAtender)}
+              onCancelar={() => {
+                setPorAtender(null);
+                setNota("");
+              }}
+            >
+              <p>
+                La alerta de{" "}
+                <span className="font-medium text-fg">
+                  {porAtender.conductor.nombreCompleto}
+                </span>{" "}
+                pasará al historial de incidentes.
+              </p>
+              <div>
+                <label className="label">Nota (opcional)</label>
+                <input
+                  className="input"
+                  placeholder="Qué hiciste, por ejemplo: llamé al conductor"
+                  value={nota}
+                  onChange={(e) => setNota(e.target.value)}
+                />
+              </div>
+            </Dialogo>
+          )}
           {alertas.isError && !alertas.data ? (
             <EstadoVista
               estado={estadoDeConsulta(alertas, false)}
@@ -198,8 +244,7 @@ export default function FlotaPage() {
                   Ver detalle
                 </Link>
                 <button
-                  onClick={() => atender.mutate(alertaAbierta.id)}
-                  disabled={atender.isPending}
+                  onClick={() => setPorAtender(alertaAbierta)}
                   className="inline-flex min-h-[44px] items-center rounded-control border border-on-critical px-4 font-medium text-on-critical disabled:opacity-50"
                 >
                   Marcar como atendida

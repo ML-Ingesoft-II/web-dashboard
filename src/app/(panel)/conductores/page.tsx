@@ -8,6 +8,7 @@ import { api } from "@/lib/client";
 import { formatearDocumento } from "@/lib/format";
 import { estadoDeConsulta, mensajeDeError } from "@/lib/estados";
 import { Aviso } from "@/components/Aviso";
+import { Dialogo } from "@/components/Dialogo";
 import { FilaEstado } from "@/components/EstadoVista";
 import { Icono } from "@/components/Icono";
 import { Paginacion } from "@/components/Paginacion";
@@ -33,9 +34,18 @@ export default function ConductoresPage() {
     },
   });
 
+  // Conductor que se va a desactivar (abre el diálogo)
+  const [porDesactivar, setPorDesactivar] = useState<ConductorResponse | null>(null);
+  const [desactivado, setDesactivado] = useState("");
+
   const desactivar = useMutation({
-    mutationFn: (id: string) => api(`/conductores/${id}`, { method: "DELETE" }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["conductores"] }),
+    mutationFn: (c: ConductorResponse) => api(`/conductores/${c.id}`, { method: "DELETE" }),
+    onSuccess: (_, c) => {
+      setDesactivado(c.nombreCompleto);
+      qc.invalidateQueries({ queryKey: ["conductores"] });
+    },
+    // Se cierra el diálogo en ambos casos; el error se muestra en la pantalla
+    onSettled: () => setPorDesactivar(null),
   });
 
   const estadoTabla = estadoDeConsulta(query, (query.data?.contenido.length ?? 0) === 0);
@@ -66,6 +76,26 @@ export default function ConductoresPage() {
         <Aviso titulo="No se pudo desactivar al conductor.">
           {mensajeDeError(desactivar.error, "Intenta de nuevo.")}
         </Aviso>
+      )}
+      {desactivar.isSuccess && desactivado && (
+        <Aviso icono="normal">
+          {desactivado} fue desactivado. Puedes verlo con el filtro &quot;Desactivados&quot;.
+        </Aviso>
+      )}
+
+      {porDesactivar && (
+        <Dialogo
+          titulo="¿Desactivar a este conductor?"
+          textoConfirmar="Desactivar"
+          ocupado={desactivar.isPending}
+          onConfirmar={() => desactivar.mutate(porDesactivar)}
+          onCancelar={() => setPorDesactivar(null)}
+        >
+          <p>
+            <span className="font-medium text-fg">{porDesactivar.nombreCompleto}</span> no podrá
+            iniciar sesión en la app. Su historial de viajes y eventos se conserva.
+          </p>
+        </Dialogo>
       )}
 
       <section className="card">
@@ -145,10 +175,7 @@ export default function ConductoresPage() {
                       </Link>
                       {c.activo && (
                         <button
-                          onClick={() => {
-                            if (confirm(`¿Desactivar a ${c.nombreCompleto}?`))
-                              desactivar.mutate(c.id);
-                          }}
+                          onClick={() => setPorDesactivar(c)}
                           className="btn-secondary min-h-9 px-3 text-sm"
                         >
                           Desactivar

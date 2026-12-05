@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type {
   AtencionEvento,
+  ConductorResponse,
   EventoHistorial,
   Pagina,
   TipoEvento,
@@ -50,9 +51,21 @@ export default function HistorialPage() {
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
   const [tipo, setTipo] = useState<TipoEvento | "">("");
+  const [conductorId, setConductorId] = useState("");
   const [page, setPage] = useState(0);
   // Filtros aplicados (separados de los campos para el boton "Aplicar").
-  const [aplicados, setAplicados] = useState({ desde: "", hasta: "", tipo: "" as TipoEvento | "" });
+  const [aplicados, setAplicados] = useState({
+    desde: "",
+    hasta: "",
+    tipo: "" as TipoEvento | "",
+    conductorId: "",
+  });
+
+  // Conductores de la flota para el filtro (activos y desactivados)
+  const conductores = useQuery({
+    queryKey: ["conductores-filtro"],
+    queryFn: () => api<Pagina<ConductorResponse>>("/conductores?page=0&size=100"),
+  });
 
   const query = useQuery({
     queryKey: ["eventos", aplicados, page],
@@ -61,6 +74,7 @@ export default function HistorialPage() {
       if (aplicados.desde) sp.set("fechaInicio", `${aplicados.desde}T00:00:00`);
       if (aplicados.hasta) sp.set("fechaFin", `${aplicados.hasta}T23:59:59`);
       if (aplicados.tipo) sp.set("tipoEvento", aplicados.tipo);
+      if (aplicados.conductorId) sp.set("conductorId", aplicados.conductorId);
       return api<Pagina<EventoHistorial>>(`/eventos?${sp.toString()}`);
     },
   });
@@ -72,14 +86,15 @@ export default function HistorialPage() {
   const hastaN = page * TAM + (datos?.contenido.length ?? 0);
 
   function aplicar() {
-    setAplicados({ desde, hasta, tipo });
+    setAplicados({ desde, hasta, tipo, conductorId });
     setPage(0);
   }
   function limpiar() {
     setDesde("");
     setHasta("");
     setTipo("");
-    setAplicados({ desde: "", hasta: "", tipo: "" });
+    setConductorId("");
+    setAplicados({ desde: "", hasta: "", tipo: "", conductorId: "" });
     setPage(0);
   }
 
@@ -91,7 +106,7 @@ export default function HistorialPage() {
       </header>
 
       <section className="card">
-        <div className="mb-4 grid items-end gap-4 md:grid-cols-5">
+        <div className="mb-4 grid items-end gap-4 md:grid-cols-3 xl:grid-cols-6">
           <div>
             <label className="label">Desde</label>
             <input type="date" className="input" value={desde} onChange={(e) => setDesde(e.target.value)} />
@@ -106,6 +121,22 @@ export default function HistorialPage() {
               <option value="">Todos</option>
               <option value="MICROSUENO">Microsueño</option>
               <option value="ROSTRO_NO_VISIBLE">Rostro no visible</option>
+            </select>
+          </div>
+          <div>
+            <label className="label">Conductor</label>
+            <select
+              className="input"
+              value={conductorId}
+              onChange={(e) => setConductorId(e.target.value)}
+              disabled={!conductores.data}
+            >
+              <option value="">{conductores.isError ? "No se pudo cargar" : "Todos"}</option>
+              {conductores.data?.contenido.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombreCompleto}
+                </option>
+              ))}
             </select>
           </div>
           <div className="flex gap-2">
@@ -137,7 +168,7 @@ export default function HistorialPage() {
                 estado={estadoDeConsulta(query, (datos?.contenido.length ?? 0) === 0)}
                 error={query.error}
                 textoVacio={
-                  aplicados.desde || aplicados.hasta || aplicados.tipo
+                  aplicados.desde || aplicados.hasta || aplicados.tipo || aplicados.conductorId
                     ? "No hay incidentes con esos filtros."
                     : "Todavía no hay incidentes registrados."
                 }

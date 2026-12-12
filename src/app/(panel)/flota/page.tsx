@@ -9,6 +9,7 @@ import type {
   EstadoFlotaResponse,
   EstadoMonitoreo,
 } from "@/lib/api-types";
+import { separarAlertas, tituloOtrasAlertas } from "@/lib/alertas";
 import { api } from "@/lib/client";
 import { estadoDeConsulta, mensajeDeError } from "@/lib/estados";
 import { Aviso } from "@/components/Aviso";
@@ -92,7 +93,7 @@ export default function FlotaPage() {
   const conteo = flota.data?.conteoPorEstado ?? {};
   const totalEnViaje = flota.data?.conductoresEnViaje.length ?? 0;
 
-  const alertaAbierta = alertas.data?.[0];
+  const { principal: alertaAbierta, otras: otrasAlertas } = separarAlertas(alertas.data);
   const sinSenal = (flota.data?.conductoresEnViaje ?? []).find(
     (c) => c.estado === "SIN_SENAL"
   );
@@ -255,6 +256,33 @@ export default function FlotaPage() {
           ) : (
             <div className="card text-sm text-fg-muted">
               No hay alertas críticas sin atender.
+            </div>
+          )}
+
+          {/* Las demás alertas abiertas, para que la más reciente no las tape */}
+          {otrasAlertas.length > 0 && (
+            <div className="card text-sm">
+              <h2 className="flex items-center gap-2 font-semibold text-fg">
+                <Icono nombre="critico" className="text-critical" />
+                {tituloOtrasAlertas(otrasAlertas.length)}
+              </h2>
+              <ul className="mt-2 max-h-48 divide-y divide-border overflow-y-auto">
+                {otrasAlertas.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 py-2 text-fg-muted">
+                      <span className="font-medium text-fg">{a.conductor.nombreCompleto}</span>,{" "}
+                      {a.conductor.placaVehiculo ?? "—"}. {haceCuanto(a.fechaApertura)}.
+                    </span>
+                    <Link
+                      href={`/alertas/${a.id}`}
+                      aria-label={`Ver detalle de la alerta de ${a.conductor.nombreCompleto}`}
+                      className="inline-flex min-h-[44px] shrink-0 items-center text-primary-text hover:underline"
+                    >
+                      Ver detalle
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 

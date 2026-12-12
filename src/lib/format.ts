@@ -14,6 +14,13 @@ export function haceCuanto(iso: string | null | undefined): string {
   return `Hace ${d} d`;
 }
 
+/** "actualizado hace 2 s" / "actualizado hace 1 min" (F3: encabezado de la flota). */
+export function actualizadoHace(desdeMs: number, ahoraMs: number = Date.now()): string {
+  const seg = Math.max(0, Math.floor((ahoraMs - desdeMs) / 1000));
+  if (seg < 60) return `actualizado hace ${seg} s`;
+  return `actualizado hace ${Math.floor(seg / 60)} min`;
+}
+
 /** "3 h 12 min" de duracion en viaje desde la fecha de inicio. */
 export function tiempoEnViaje(inicioIso: string | null | undefined): string {
   if (!inicioIso) return "—";
@@ -50,6 +57,16 @@ export function fechaHoraLarga(iso: string | null | undefined): string {
     ", " +
     f.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit", hour12: true })
   );
+}
+
+/** "06/11/2026" (fecha del incidente atendido). */
+export function fechaCorta(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("es-CO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 }
 
 /** "10:41:52 p. m." */

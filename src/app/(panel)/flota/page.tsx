@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AlertaResponse,
@@ -19,6 +19,7 @@ import { Icono, type NombreIcono } from "@/components/Icono";
 import { Paginacion } from "@/components/Paginacion";
 import {
   ETIQUETA_ESTADO,
+  actualizadoHace,
   fechaRelativa,
   haceCuanto,
   tiempoEnViaje,
@@ -114,12 +115,7 @@ export default function FlotaPage() {
   const encabezado = (
     <header className="flex items-center justify-between">
       <h1 className="text-2xl font-bold text-fg">Estado de la flota</h1>
-      {flota.data && (
-        <span className="flex items-center gap-2 text-sm text-fg-muted">
-          <span className={`h-2 w-2 rounded-full ${enVivo ? "bg-normal" : "bg-offline"}`} />
-          {!enVivo ? "Sin actualizar" : flota.isFetching ? "Actualizando…" : "En vivo"}
-        </span>
-      )}
+      {flota.data && <EnVivo enVivo={enVivo} actualizadoEn={flota.dataUpdatedAt} />}
     </header>
   );
 
@@ -225,18 +221,23 @@ export default function FlotaPage() {
             <div className="card text-sm text-fg-muted">Cargando alertas…</div>
           ) : alertaAbierta ? (
             <div className="rounded-card bg-critical-bg p-5 text-on-critical">
-              <p className="text-sm font-medium uppercase tracking-wide text-on-critical-muted">
-                Alerta crítica
-              </p>
-              <p className="mt-1 text-lg font-bold">
-                {alertaAbierta.conductor.nombreCompleto} no respondió a la alarma de
-                microsueño
-              </p>
-              <p className="text-sm text-on-critical-muted">
-                Placa {alertaAbierta.conductor.placaVehiculo ?? "—"}.{" "}
-                {haceCuanto(alertaAbierta.fechaApertura)}.
-              </p>
-              <div className="mt-4 flex gap-2">
+              <div className="flex gap-3">
+                <Icono nombre="critico" tamano={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium uppercase tracking-wide text-on-critical-muted">
+                    Alerta crítica
+                  </p>
+                  <p className="mt-1 text-lg font-bold">
+                    {alertaAbierta.conductor.nombreCompleto} no respondió a la alarma de
+                    microsueño
+                  </p>
+                  <p className="text-sm text-on-critical-muted">
+                    Placa {alertaAbierta.conductor.placaVehiculo ?? "—"}.{" "}
+                    {haceCuanto(alertaAbierta.fechaApertura)}.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap justify-end gap-2">
                 <Link
                   href={`/alertas/${alertaAbierta.id}`}
                   className="inline-flex min-h-[44px] items-center rounded-control bg-on-critical px-4 font-medium text-critical-bg"
@@ -441,16 +442,17 @@ function TablaEnViaje({
           {items.map((c) => (
             <tr key={c.conductor.id} className="border-b border-border">
               <td className="td">
-                <Link
-                  href={
-                    c.alertaAbiertaId
-                      ? `/alertas/${c.alertaAbiertaId}`
-                      : "/flota"
-                  }
-                  className={c.alertaAbiertaId ? "text-primary-text hover:underline" : ""}
-                >
-                  {c.conductor.nombreCompleto}
-                </Link>
+                {/* Solo enlaza si hay una alerta abierta; si no, no hay a dónde ir */}
+                {c.alertaAbiertaId ? (
+                  <Link
+                    href={`/alertas/${c.alertaAbiertaId}`}
+                    className="text-primary-text hover:underline"
+                  >
+                    {c.conductor.nombreCompleto}
+                  </Link>
+                ) : (
+                  c.conductor.nombreCompleto
+                )}
               </td>
               <td data-etiqueta="Placa" className="td">{c.conductor.placaVehiculo ?? "—"}</td>
               <td data-etiqueta="Estado" className="td">
@@ -471,3 +473,22 @@ function TablaEnViaje({
   );
 }
 
+/**
+ * F3: "En vivo, actualizado hace X s". Tiene su propio reloj de 1 s para que
+ * solo se redibuje este texto y no toda la página.
+ */
+function EnVivo({ enVivo, actualizadoEn }: { enVivo: boolean; actualizadoEn: number }) {
+  const [ahora, setAhora] = useState(() => Date.now());
+
+  useEffect(() => {
+    const reloj = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(reloj);
+  }, []);
+
+  return (
+    <span className="flex items-center gap-2 text-sm text-fg-muted">
+      <span className={`h-2 w-2 rounded-full ${enVivo ? "bg-normal" : "bg-offline"}`} />
+      {enVivo ? `En vivo, ${actualizadoHace(actualizadoEn, ahora)}` : "Sin actualizar"}
+    </span>
+  );
+}

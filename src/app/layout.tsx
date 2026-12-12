@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "./providers";
 
 // Tipografía del panel web según el sistema de diseño: Roboto 400, 500 y 700.
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+// El archivo va en el repo para que la construcción no dependa de Google Fonts.
+const roboto = localFont({
+  src: "./fuentes/roboto-latin.woff2",
+  weight: "100 900",
   display: "swap",
   variable: "--font-roboto",
 });

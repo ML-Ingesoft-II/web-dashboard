@@ -97,6 +97,24 @@ El panel implementa las 10 pantallas del wireframe del Prototipo 1:
 | `/conductores/{id}/editar` | Editar conductor |
 | `/historial` | Historial de incidentes |
 
+### Capturas
+
+**Estado de la flota**
+
+![Estado de la flota](docs/capturas/flota.png)
+
+**Detalle de una alerta crítica**
+
+![Detalle de una alerta crítica](docs/capturas/alerta.png)
+
+**Historial de incidentes**
+
+![Historial de incidentes](docs/capturas/historial.png)
+
+**En el celular**
+
+<img src="docs/capturas/flota-celular.png" alt="Estado de la flota en el celular" width="260">
+
 ## Autenticación (cookies httpOnly)
 
 El navegador nunca maneja los tokens. El flujo es:

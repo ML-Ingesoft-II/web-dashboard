@@ -118,7 +118,7 @@ export function Sidebar({ sesion }: { sesion: Sesion | null }) {
           <div className="flex flex-col">
             <span className="text-sm font-medium text-fg">{sesion?.nombre}</span>
             <span className="text-[13px] text-fg-muted">
-              Despachadora, {sesion?.nombreFlota}
+              Despacho, {sesion?.nombreFlota}
             </span>
           </div>
         </div>

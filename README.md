@@ -1,5 +1,7 @@
 # web-dashboard
 
+[![CI](https://github.com/ML-Ingesoft-II/web-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/ML-Ingesoft-II/web-dashboard/actions/workflows/ci.yml)
+
 Panel web del **despachador** del sistema Tire. Permite supervisar en tiempo real
 el estado de la flota, atender las alertas críticas de microsueño, gestionar los
 conductores y consultar el historial de incidentes.

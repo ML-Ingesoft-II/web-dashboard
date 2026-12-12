@@ -14,6 +14,13 @@ export function haceCuanto(iso: string | null | undefined): string {
   return `Hace ${d} d`;
 }
 
+/** "actualizado hace 2 s" / "actualizado hace 1 min" (F3: encabezado de la flota). */
+export function actualizadoHace(desdeMs: number, ahoraMs: number = Date.now()): string {
+  const seg = Math.max(0, Math.floor((ahoraMs - desdeMs) / 1000));
+  if (seg < 60) return `actualizado hace ${seg} s`;
+  return `actualizado hace ${Math.floor(seg / 60)} min`;
+}
+
 /** "3 h 12 min" de duracion en viaje desde la fecha de inicio. */
 export function tiempoEnViaje(inicioIso: string | null | undefined): string {
   if (!inicioIso) return "—";

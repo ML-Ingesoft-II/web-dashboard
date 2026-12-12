@@ -11,8 +11,10 @@ import { Aviso } from "@/components/Aviso";
 import { EstadoVista } from "@/components/EstadoVista";
 import { MapaUbicacion } from "@/components/MapaUbicacion";
 import { Etiqueta } from "@/components/EstadoBadge";
+import { Icono } from "@/components/Icono";
 import {
   ETIQUETA_TIPO_EVENTO,
+  fechaCorta,
   fechaHoraLarga,
   haceCuanto,
   horaLarga,
@@ -80,9 +82,15 @@ export default function DetalleAlertaPage({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <nav className="text-sm text-fg-muted">
-        <Link href="/flota" className="text-primary-text hover:underline">
-          Estado de la flota
-        </Link>{" "}
+        {atendida ? (
+          <Link href="/historial" className="text-primary-text hover:underline">
+            Historial de incidentes
+          </Link>
+        ) : (
+          <Link href="/flota" className="text-primary-text hover:underline">
+            Estado de la flota
+          </Link>
+        )}{" "}
         / {atendida ? "Incidente" : "Alerta crítica"}
       </nav>
 
@@ -103,26 +111,40 @@ export default function DetalleAlertaPage({
           atendida ? "bg-surface text-fg" : "bg-critical-bg text-on-critical"
         }`}
       >
-        <p
-          className={`text-sm font-medium uppercase tracking-wide ${
-            atendida ? "text-fg-muted" : "text-on-critical-muted"
+        <div className="flex gap-3">
+          <Icono
+            nombre="alerta"
+            tamano={24}
+            className={atendida ? "text-fg-muted" : "text-on-critical"}
+          />
+          <div className="min-w-0">
+            <p
+              className={`text-sm font-medium uppercase tracking-wide ${
+                atendida ? "text-fg-muted" : "text-on-critical-muted"
+              }`}
+            >
+              {atendida ? "Incidente atendido" : "Alerta crítica, sin atender"}
+            </p>
+            <p className="mt-1 text-lg font-bold">
+              {a.conductor.nombreCompleto} no respondió a la alarma de microsueño
+            </p>
+          </div>
+        </div>
+        <div
+          className={`mt-4 grid gap-4 border-t pt-4 sm:grid-cols-3 ${
+            atendida ? "border-border" : "border-white/30"
           }`}
         >
-          {atendida ? "Incidente atendido" : "Alerta crítica, sin atender"}
-        </p>
-        <p className="mt-1 text-lg font-bold">
-          {a.conductor.nombreCompleto} no respondió a la alarma de microsueño
-        </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <Dato etiqueta="Tipo de evento" valor="Microsueño sin respuesta" enAlerta={!atendida} />
+          <Dato etiqueta="Tipo de evento" valor="Microsueño sin respuesta" enAlerta={!atendida} grande />
           {atendida ? (
             <>
-              <Dato etiqueta="Hora del evento" valor={horaLarga(a.fechaEvento)} />
+              <Dato etiqueta="Hora del evento" valor={horaLarga(a.fechaEvento)} grande />
               <Dato
                 etiqueta="Atendida por"
                 valor={`${a.atendidaPor?.nombre ?? "—"}, ${horaLarga(
                   a.fechaAtencion
                 )}`}
+                grande
               />
             </>
           ) : (
@@ -131,8 +153,9 @@ export default function DetalleAlertaPage({
                 etiqueta="Tiempo sin respuesta"
                 valor={haceCuanto(a.fechaApertura).replace("Hace ", "")}
                 enAlerta
+                grande
               />
-              <Dato etiqueta="Hora del evento" valor={horaLarga(a.fechaEvento)} enAlerta />
+              <Dato etiqueta="Hora del evento" valor={horaLarga(a.fechaEvento)} enAlerta grande />
             </>
           )}
         </div>
@@ -160,7 +183,11 @@ export default function DetalleAlertaPage({
               <Dato etiqueta="Placa" valor={a.conductor.placaVehiculo ?? "—"} />
               <Dato etiqueta="Teléfono" valor={a.conductor.telefono ?? "—"} />
               <Dato etiqueta="Tiempo en viaje" valor={tiempoEnViaje(a.fechaInicioViaje)} />
-              <Dato etiqueta="Última señal" valor={haceCuanto(a.ultimaSenalEn)} />
+              {atendida ? (
+                <Dato etiqueta="Fecha" valor={fechaCorta(a.fechaEvento)} />
+              ) : (
+                <Dato etiqueta="Última señal" valor={haceCuanto(a.ultimaSenalEn)} />
+              )}
               <Dato etiqueta="Ojos cerrados durante" valor={segundos(a.duracionSegundos)} />
             </div>
           </section>
@@ -169,16 +196,22 @@ export default function DetalleAlertaPage({
             <h2 className="mb-4 text-base font-semibold text-fg">
               Línea de tiempo
             </h2>
-            <ol className="space-y-3">
-              {a.lineaTiempo.map((e, i) => (
-                <li key={i} className="flex gap-3 text-sm">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                  <div>
-                    <span className="text-fg-muted">{horaLarga(e.fechaHora)}</span>{" "}
+            <ol>
+              {a.lineaTiempo.map((e, i) => {
+                const ultimo = i === a.lineaTiempo.length - 1;
+                return (
+                  <li
+                    key={i}
+                    className={`flex items-start gap-3 py-2.5 text-sm ${
+                      ultimo ? "" : "border-b border-border"
+                    }`}
+                  >
+                    <PuntoLinea ultimo={ultimo} atendida={atendida} />
+                    <span className="w-28 shrink-0 text-fg-muted">{horaLarga(e.fechaHora)}</span>
                     <span className="text-fg">{e.descripcion}</span>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ol>
           </section>
         </div>
@@ -200,7 +233,7 @@ export default function DetalleAlertaPage({
             {a.notasDespachador || "Sin nota."}
           </p>
           <div className="mt-4 flex justify-end">
-            <Link href="/historial" className="btn-primary">
+            <Link href="/historial" className="btn-secondary">
               Volver al historial
             </Link>
           </div>
@@ -238,18 +271,41 @@ function Dato({
   etiqueta,
   valor,
   enAlerta = false,
+  grande = false,
 }: {
   etiqueta: string;
   valor: string;
   /** true cuando el dato va sobre la tarjeta roja de alerta crítica. */
   enAlerta?: boolean;
+  /** true para los datos de la tarjeta del incidente (texto más grande). */
+  grande?: boolean;
 }) {
   return (
     <div>
       <p className={`text-sm ${enAlerta ? "text-on-critical-muted" : "text-fg-muted"}`}>
         {etiqueta}
       </p>
-      <p className={`font-medium ${enAlerta ? "text-on-critical" : "text-fg"}`}>{valor}</p>
+      <p
+        className={`${grande ? "text-lg font-bold" : "font-medium"} ${
+          enAlerta ? "text-on-critical" : "text-fg"
+        }`}
+      >
+        {valor}
+      </p>
     </div>
+  );
+}
+
+/** Punto de la línea de tiempo: hueco, y el último relleno (rojo o azul). */
+function PuntoLinea({ ultimo, atendida }: { ultimo: boolean; atendida: boolean }) {
+  if (!ultimo) {
+    return <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-fg-muted" />;
+  }
+  return (
+    <span
+      className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
+        atendida ? "bg-primary-text" : "bg-critical"
+      }`}
+    />
   );
 }

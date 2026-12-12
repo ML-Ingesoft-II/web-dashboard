@@ -58,6 +58,13 @@ const TRAZOS = {
       <path d="M12 16.4v.1" />
     </>
   ),
+  alerta: (
+    <>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 7.5v5.5" />
+      <path d="M12 16.4v.1" />
+    </>
+  ),
   sinSenal: (
     <>
       <path d="M2 8.8a15 15 0 0 1 4.2-2.6M10 5.1A15 15 0 0 1 22 8.8" />

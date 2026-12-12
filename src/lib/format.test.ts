@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actualizadoHace } from "@/lib/format";
+import { actualizadoHace, fechaCorta } from "@/lib/format";
 
 describe("actualizadoHace (F3, encabezado de la flota)", () => {
   const base = new Date(2026, 11, 12, 10, 0, 0).getTime();
@@ -19,5 +19,15 @@ describe("actualizadoHace (F3, encabezado de la flota)", () => {
   it("desde 60 s pasa a minutos", () => {
     expect(actualizadoHace(base, base + 59_000)).toBe("actualizado hace 59 s");
     expect(actualizadoHace(base, base + 125_000)).toBe("actualizado hace 2 min");
+  });
+});
+
+describe("fechaCorta (detalle del incidente)", () => {
+  it("usa día y mes con dos dígitos", () => {
+    expect(fechaCorta("2026-11-06T21:03:14")).toBe("06/11/2026");
+  });
+
+  it("sin fecha muestra una raya", () => {
+    expect(fechaCorta(null)).toBe("—");
   });
 });

@@ -59,6 +59,16 @@ export function fechaHoraLarga(iso: string | null | undefined): string {
   );
 }
 
+/** "06/11/2026" (fecha del incidente atendido). */
+export function fechaCorta(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("es-CO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
 /** "10:41:52 p. m." */
 export function horaLarga(iso: string | null | undefined): string {
   if (!iso) return "—";

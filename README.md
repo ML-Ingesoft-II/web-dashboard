@@ -12,7 +12,7 @@ OpenAPI.
 ## Stack
 
 - **Next.js 14** (App Router) + **React 18** + **TypeScript**
-- **Tailwind CSS** (tema oscuro por defecto con toggle a modo claro)
+- **Tailwind CSS** (tema oscuro)
 - **TanStack Query** para el estado del servidor y el refresco automático
 - Autenticación con **cookies httpOnly** (los tokens nunca llegan al navegador)
 
@@ -29,8 +29,8 @@ OpenAPI.
 Desde `../tire-backend` (ver su README para el detalle):
 
 ```bash
-docker compose up -d                       # PostgreSQL
-SPRING_PROFILES_ACTIVE=seed ./mvnw spring-boot:run
+cp .env.example .env
+SPRING_PROFILES_ACTIVE=postgres,seed docker compose up -d --build db api
 ```
 
 El perfil `seed` recrea el esquema y carga la flota **Transportes Andinos**, la
@@ -117,7 +117,7 @@ El navegador nunca maneja los tokens. El flujo es:
 src/
   app/
     api/                 # route handlers (proxy al backend + cookies httpOnly)
-    (panel)/             # rutas autenticadas con el layout del panel (sidebar)
+    (panel)/             # rutas autenticadas con el layout del panel (menú lateral o pestañas en celular)
       flota/             # estado de la flota
       alertas/[id]/      # detalle de alerta / incidente
       conductores/       # listado, alta y edición
@@ -129,7 +129,7 @@ src/
     api-types.ts         # tipos del contrato OpenAPI
     client.ts            # cliente del navegador hacia /api/*
     format.ts            # utilidades de formato (fechas, documentos, estados)
-    useTheme.ts          # tema oscuro/claro
+    estados.ts           # estados de la interfaz (cargando, vacío, error)
     server/              # helpers de servidor (sesión en cookies, fetch al backend)
 ```
 
